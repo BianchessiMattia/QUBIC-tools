@@ -9,7 +9,7 @@ set_theme('terminal')
 
 download_groups(['compressors'])
 
-start_date = np.datetime64('2026-11-04 00:00:00')
+start_date = np.datetime64('2026-11-01 00:00:00')
 #end_date = np.datetime64('2026-10-06 10:00:00')
 end_date = np.datetime64('now')
 data = {}
@@ -40,7 +40,7 @@ for compressor_number in [1,2]:
     ax3.plot(data[compressor]['date'], data[compressor]['T_He'], marker='.', ls='none', label=f'T_He compressor {compressor_number}')
 
 ax1.set_title('Pulse tube compressors')
-ax1.set_ylim(5.7,8)
+ax1.set_ylim(5.6,8)
 ax1.legend()
 ax1.set_ylabel('Return pressure [bar]')
 ax2.set_ylim(12,24)

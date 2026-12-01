@@ -10,7 +10,7 @@ set_theme('terminal')
 
 download_groups(['pt'])
 
-start_date = np.datetime64('2026-10-15 00:00:00')
+start_date = np.datetime64('2026-11-01 00:00:00')
 #end_date = np.datetime64('2026-10-06 10:00:00')
 end_date = np.datetime64('now')
 
