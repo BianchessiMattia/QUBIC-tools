@@ -20,16 +20,16 @@ set_theme('terminal')
 SITE = EarthLocation(lat=-24.18333 * u.deg, lon=-66.466666*u.deg)
 
 # Time grid: 7 hours starting at start_time, sampled every 5 minutes
-start_time = Time('2026-10-27 13:00:00')
-time = start_time + np.arange(0,7*60,5) * u.min
+start_time = Time('2026-11-25 13:00:00')
+time = start_time + np.arange(0,10*60,5) * u.min
 
 # Sun position as a function of time, expressed in the local Alt-Az frame
 telescope_frame = AltAz(obstime=time, location=SITE)
 sun = get_body('sun', time, SITE)
 sun_altaz = sun.transform_to(telescope_frame)
 
-azimuth = np.arange(-5,25,2)
-elevation = 30
+azimuth = np.arange(-20,40,2)
+elevation = 70
 dist = []
 for az in azimuth:
     telescope = SkyCoord(az=az*u.deg, alt=elevation*u.deg, frame=telescope_frame)
@@ -42,8 +42,8 @@ fig, ax = plt.subplots()
 fig.autofmt_xdate()
 for i in range(len(azimuth)):
     ax.plot(time.value.astype('datetime64[s]'), dist[i], label=f'Azimuth = {azimuth[i]}°')
+ax.axhline(25, ls='--', color='red')
 ax.axhline(30, ls='--', color='red')
-ax.axhline(50, ls='--', color='red')
 ax.set_xlabel('Time [UTC]')
 ax.set_ylabel('Angular separation')
 ax.set_title(f'Sun - Telescope angular separation / elevation = {elevation}')
