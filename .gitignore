@@ -8,6 +8,7 @@ __pycache__/
 hwp/log/
 cryogenics/figures
 cryogenics/*.log
+daily_diagnostic/reports/
 
 ai_files/
 articoli/
@@ -15,3 +16,4 @@ data/
 notes/
 hk/
 media/
+
