@@ -20,8 +20,8 @@ def main():
     args = parser.parse_args()
 
     download_groups(args.groups)
-    subprocess.run('rsync -Pazt qubic:/home/qubic/data/temperature/Cycles_1Kfridge4_Nov2026.log /home/mattia/se/cryogenics/', shell=True)
-    subprocess.run('rsync -Pazt qubic:/home/qubic/data/temperature/Cycles_300mKfridge_Nov2026.log /home/mattia/se/cryogenics/', shell=True)
+    subprocess.run('rsync -Pazt qubic:/home/qubic/data/temperature/Cycles_1Kfridge4_Dec2026.log /home/mattia/se/cryogenics/', shell=True)
+    subprocess.run('rsync -Pazt qubic:/home/qubic/data/temperature/Cycles_300mKfridge_Dec2026.log /home/mattia/se/cryogenics/', shell=True)
 
 
 if __name__ == '__main__':

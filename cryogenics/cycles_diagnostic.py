@@ -12,7 +12,7 @@ set_theme('terminal')
 CYCLES_DIR = Path('/home/mattia/se/cryogenics/')
 
 
-start_date = np.datetime64('2026-11-01 00:00:00')
+start_date = np.datetime64('2026-12-01 00:00:00')
 #end_date = np.datetime64('2026-03-11 23:59:00')
 end_date = np.datetime64('now')
 
@@ -29,10 +29,6 @@ for name, filename in HK_QUANTITIES['1K'].items():
 fig,ax = plot_temperature(data, '1K fridge cycles')
 plt.connect('button_press_event', on_click)
 
-#plt.savefig(f'figures/1K_fridge_cycles_{end_date}.png', dpi=300)
-#ax.axvline(np.datetime64('2026-10-08 18:10:00'), ls='--', color=get_color(6))
-#plot_flags(ax, {np.datetime64('2026-09-23 17:00:00'): 'compressors off'})
-
 cycles_1K_starts, cycles_1K_ends = load_fridge_cycles(CYCLES_DIR / 'cycles_1Kstage.csv', start_date, end_date)
 
 ax.axhline(1.2, ls='--', lw=2, color=get_color(7))
@@ -40,6 +36,11 @@ for start in cycles_1K_starts:
     ax.axvline(start, ls='--', lw=2, color=get_color(6))
 for end in cycles_1K_ends:
     ax.axvline(end, ls='--', lw=2, color=get_color(6))
+
+
+#plt.savefig(f'figures/1K_fridge_cycles_{end_date}.png', dpi=300)
+#ax.axvline(np.datetime64('2026-10-08 18:10:00'), ls='--', color=get_color(6))
+#plot_flags(ax, {np.datetime64('2026-09-23 17:00:00'): 'compressors off'})
 
 
 # -------------------------------------------------------------------
@@ -54,10 +55,6 @@ for name, filename in HK_QUANTITIES['300mK'].items():
 fig,ax = plot_temperature(data, '300mK fridge cycles')
 plt.connect('button_press_event', on_click)
 
-#plt.savefig(f'figures/1K_fridge_cycles_{end_date}.png', dpi=300)
-#ax.axvline(np.datetime64('2026-10-08 18:10:00'), ls='--', color=get_color(6))
-#plot_flags(ax, {np.datetime64('2026-09-23 17:00:00'): 'compressors off'})
-
 cycles_300mK_starts, cycles_300mK_ends = load_fridge_cycles(CYCLES_DIR / 'cycles_300mKstage.csv', start_date, end_date)
 
 ax.axhline(0.340, ls='--', lw=2, color=get_color(7))
@@ -65,3 +62,8 @@ for start in cycles_300mK_starts:
     ax.axvline(start, ls='--', lw=2, color=get_color(6))
 for end in cycles_300mK_ends:
     ax.axvline(end, ls='--', lw=2, color=get_color(6))
+
+
+#plt.savefig(f'figures/1K_fridge_cycles_{end_date}.png', dpi=300)
+#ax.axvline(np.datetime64('2026-10-08 18:10:00'), ls='--', color=get_color(6))
+#plot_flags(ax, {np.datetime64('2026-09-23 17:00:00'): 'compressors off'})

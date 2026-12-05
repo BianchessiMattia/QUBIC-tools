@@ -158,7 +158,6 @@ start_utc	end_utc	comment
 2026-11-25T21:51:00	2026-11-26T00:52:00	"auto"
 2026-11-26T08:06:00	2026-11-26T11:03:00	"manual"
 2026-11-26T21:21:00	2026-11-27T00:22:00	"auto"
-
 2026-11-27T08:02:00	2026-11-27T11:00:00	"manual"
 2026-11-27T21:00:00	2026-11-28T00:00:00	"manual"
 2026-11-28T10:38:00	2026-11-28T13:36:00	"auto"
@@ -166,3 +165,15 @@ start_utc	end_utc	comment
 2026-11-29T12:00:00	2026-11-29T14:58:00	"manual"
 2026-11-30T00:59:00	2026-11-30T04:00:00	"auto"
 2026-11-30T12:15:00	2026-11-30T15:00:00	"manual"
+
+2026-12-01T01:00:00	2026-12-01T04:00:00	"manual"
+2026-12-01T14:47:00	2026-12-01T17:49:00	"auto"
+2026-12-02T02:43:00	2026-12-02T05:47:00	"auto"
+2026-12-02T21:57:00	2026-12-03T01:05:00	"manual, cycle after power cut"
+2026-12-03T03:54:00	2026-12-03T06:57:00	"auto"
+2026-12-03T17:35:00	2026-12-03T20:35:00	"manual, cycle started later due to increase PT2S2 CH temperature"
+2026-12-04T00:54:00	2026-12-04T04:00:00	"auto"
+2026-12-04T14:00:00	2026-12-04T16:44:00	"manual, cycle started later due to increase PT2S2 CH temperature, temperature not reached"
+2026-12-04T16:44:00	2026-12-04T20:00:00	"auto"
+2026-12-05T06:00:00	2026-12-05T09:04:00	"manual, cycle started later due to increase PT2S2 CH temperature"
+2026-12-05T12:41:00	2026-12-05T15:40:00	"auto"
