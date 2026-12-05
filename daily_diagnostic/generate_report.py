@@ -28,6 +28,7 @@ import re
 
 REPORTS_DIR = Path("/home/mattia/se/daily_diagnostic/reports/")
 SCHEMA_VERSION = 1
+GENERATED_BY = "auto-cc"
 CATALOG_PATH = Path("/home/mattia/se/daily_diagnostic/datasets_catalog.json")
 
 # (yaml key, section title) in the order they appear in the report.
@@ -50,6 +51,14 @@ STANDARD_ITEMS = {
 }
 
 QUALITY_VALUES = ("good", "partial", "bad")
+
+# Temperature limits (K)
+TBATH_MAX = 0.340   # 300 mK stage
+T1K_MAX = 1.2       # 1K stage
+
+# Dome door angle limits (deg) for the automatic status
+DOME_CLOSED_MIN = 87   # both doors above: closed
+DOME_OPEN_MAX = 25     # both doors below: open
 
 # Filters of the index page.
 # Types: "text" (partial match on every typed word), "select", "checkbox", "daterange".
@@ -153,7 +162,56 @@ def build_summary(hk_stats):
     }
 
 
-def create_dataset_yaml(dataset_path, hk_stats):
+def temperature_status(hk_stats):
+    """
+    Build the content of the temperature cards and the warnings.
+
+    Returns
+    -------
+    statuses : dict
+        Yaml section key -> message, only for the stages above the limit.
+    items : dict
+        Yaml section key -> list of str (mean, min, max, peak-to-peak).
+    warnings : list of str
+        The same messages as statuses, for review.warnings.
+    """
+    # (hk_stats key, yaml section, limit in K, label)
+    checks = [("Tbath", "300mK", TBATH_MAX, "300 mK stage"),
+              ("T_1K", "1K", T1K_MAX, "1K stage")]
+
+    statuses, items, warnings = {}, {}, []
+    for hk_key, section, limit, label in checks:
+        if hk_key not in hk_stats:
+            continue
+        s = hk_stats[hk_key]
+        items[section] = [
+            f"Mean: {s['mean']:.4f} K",
+            f"Min: {s['min']:.4f} K",
+            f"Max: {s['max']:.4f} K",
+            f"Peak-to-peak: {(s['max'] - s['min']) * 1e3:.1f} mK",
+        ]
+        if s["max"] > limit:
+            message = f"{label} above {limit} K (max {s['max']:.4f} K)"
+            statuses[section] = message
+            warnings.append(message)
+    return statuses, items, warnings
+
+
+def dome_status(hk_stats):
+    """
+    Return the dome status message, or None if the angles fit neither case.
+    """
+    if "Dome" not in hk_stats:
+        return None
+    angles = hk_stats["Dome"]
+    if angles["min"] > DOME_CLOSED_MIN:
+        return "Closed"
+    if angles["max"] < DOME_OPEN_MAX:
+        return "Open"
+    return None
+
+
+def create_dataset_yaml(dataset_path, hk_stats, figures=None):
     """
     Create the dataset YAML with an empty meta block, the summary and the
     empty housekeeping sections. An existing file is never overwritten.
@@ -175,16 +233,25 @@ def create_dataset_yaml(dataset_path, hk_stats):
     
     yaml = YAML()
 
+    statuses, temp_items, warnings = temperature_status(hk_stats)
+    dome = dome_status(hk_stats)
+    if dome:
+        statuses["dome"] = dome
+
     doc = {
             "schema_version": SCHEMA_VERSION,
-            "review": {"category": None, "quality": None, "tags": [], "warnings": None, "comments": None},
-            "summary": _to_yaml_safe(build_summary(hk_stats))
+            "review": {"generated_by": GENERATED_BY, "category": None, "quality": None, "tags": [], "warnings": None, "comments": None},
+            "summary": _to_yaml_safe(build_summary(hk_stats)),
+            "figures": figures or []
             }
 
+    
     for key, _ in HOUSEKEEPING_SECTIONS:
         items = [{"label": label, "value": None, "unit": unit}
                  for label, unit in STANDARD_ITEMS.get(key, [])]
-        doc.setdefault(key, {"status": None, "items": items})
+        doc.setdefault(key, {"status": statuses.get(key),
+                             "items": temp_items.get(key, items)})
+
 
     with open(path, "w", encoding="utf-8") as f:
         yaml.dump(doc, f)
@@ -260,7 +327,8 @@ def build_report(dataset_path, embed_base64=False):
         quality=quality,
         sections=sections,
         figures=figures,
-        embed_base64=embed_base64
+        embed_base64=embed_base64,
+        auto_generated=(review.get("generated_by") == GENERATED_BY)
     )
 
     output_path = day_dir / f"{dataset_path.name}_report.html"
