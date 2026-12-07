@@ -12,30 +12,30 @@ from my_themes import set_theme
 set_theme('terminal')
 plt.ion()
 
-DATA_DIR = Path('/home/mattia/se/data/')
-obs_date = '2026-11-28'
+DATA_DIR = Path('/home/mbianchess/se/data/')
+obs_date = '2026-11-16'
 keyword = 'tower'
 
 datasets = sorted((DATA_DIR / obs_date).glob(f"*{keyword}*"))
 datasets
 
 ### Interactive timeline of one dataset
-dataset_index = 2
+dataset_index = 0
 a = qubicfp()
 a.read_qubicstudio_dataset(str(datasets[dataset_index]))
-a.plot_timeline(TES=90, plot_azel=False)
+a.plot_timeline(TES=96, plot_azel=True)
 
 ### Map
 mapinfo = a.make_map_no_modulation(TES=96, el_stepsize=1., hk_timeoffset=-0.89, do_baseline=True)
-plot_map(mapinfo)
+plot_map(mapinfo, separate_figs=False)
 
 ### Pointings
 pointings = read_pointing_bindat(datasets[dataset_index] / 'Hks/POINTING.dat')
 
-az_res = pointings['data']['AZ']['ACT_POS_RES'] 
-az_enc = pointings['data']['AZ']['ACT_POS_ENC'] 
-el_res = pointings['data']['EL']['ACT_POS_RES']
-el_enc = pointings['data']['EL']['ACT_POS_ENC'] 
+az_res = pointings['data']['AZ']['ACT_POS_RES'] + 9.0
+az_enc = pointings['data']['AZ']['ACT_POS_ENC'] + 9.0
+el_res = pointings['data']['EL']['ACT_POS_RES'] + 49.935
+el_enc = pointings['data']['EL']['ACT_POS_ENC'] + 49.935 
 timestamp1 = pointings['header']['TIMESTAMP1']
 timestamp2 = pointings['header']['TIMESTAMP2']
 timestamp_rx = pointings['header']['RX_TIMESTAMP']
@@ -234,10 +234,18 @@ mapinfo_res_trx = a.make_map_no_modulation(TES=96, asic=1, azimuth=az_res, eleva
 plot_map(mapinfo_res_trx)
 
 
-mapinfo_enc_t1 = my_make_map_no_modulation(a,TES=96, asic=1, azimuth=az_enc, elevation=el_enc, timeaxis=timestamp1, el_stepsize=1., hk_timeoffset=-0.65)
-plot_map(mapinfo_enc_t1)
-mapinfo_enc_t2 = my_make_map_no_modulation(a,TES=96, asic=1, azimuth=az_enc, elevation=el_enc, timeaxis=timestamp2, el_stepsize=1., hk_timeoffset=-0.65)
+mapinfo_enc_t1 = my_make_map_no_modulation(a,TES=96, asic=1, azimuth=az_enc, elevation=el_enc, timeaxis=timestamp1, el_stepsize=1., hk_timeoffset=-0.2)
+plot_map(mapinfo_enc_t1, separate_figs=False)
+mapinfo_enc_t2 = my_make_map_no_modulation(a,TES=96, asic=1, azimuth=az_enc, elevation=el_enc, timeaxis=timestamp2, el_stepsize=1., hk_timeoffset=-0.5)
 plot_map(mapinfo_enc_t2)
-mapinfo_enc_trx = my_make_map_no_modulation(a,TES=96, asic=1, azimuth=az_enc, elevation=el_enc, timeaxis=timestamp_rx, el_stepsize=1., hk_timeoffset=-0.65)
+mapinfo_enc_trx = my_make_map_no_modulation(a,TES=96, asic=1, azimuth=az_enc, elevation=el_enc, timeaxis=timestamp_rx, el_stepsize=1., hk_timeoffset=-0.5)
 plot_map(mapinfo_enc_trx)
+
+mapinfo_res_t1 = my_make_map_no_modulation(a,TES=96, asic=1, azimuth=az_res, elevation=el_res, timeaxis=timestamp1, el_stepsize=1., hk_timeoffset=-0.5)
+plot_map(mapinfo_res_t1)
+mapinfo_res_t2 = my_make_map_no_modulation(a,TES=96, asic=1, azimuth=az_res, elevation=el_res, timeaxis=timestamp2, el_stepsize=1., hk_timeoffset=-0.5)
+plot_map(mapinfo_res_t2)
+mapinfo_res_trx = my_make_map_no_modulation(a,TES=96, asic=1, azimuth=az_res, elevation=el_res, timeaxis=timestamp_rx, el_stepsize=1., hk_timeoffset=-0.5)
+plot_map(mapinfo_res_trx)
+
 ################################################################################
