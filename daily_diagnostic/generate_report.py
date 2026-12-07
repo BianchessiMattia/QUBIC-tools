@@ -26,10 +26,10 @@ import calendar
 import json
 import re
 
-REPORTS_DIR = Path.home() / "se-daily_diagnostic/reports"
+REPORTS_DIR = Path.home() / "se/daily_diagnostic/reports"
 SCHEMA_VERSION = 1
 GENERATED_BY = "auto-cc"
-CATALOG_PATH = Path.home() / "se/daily_diagnostic/datasets_catalog.json"
+CATALOG_PATH = Path.home() / "se/daily_diagnostic/reports/datasets_catalog.json"
 
 # (yaml key, section title) in the order they appear in the report.
 # A section is rendered only if its key exists in the dataset yaml.
