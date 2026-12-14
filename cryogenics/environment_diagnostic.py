@@ -1,10 +1,14 @@
+"""
+environment_diagnostic.py
+Author: Mattia Bianchessi
+Email: mbianchess@apc.in2p3.fr
+"""
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 
 from qubic_sys.hk_utilities import download_groups, read_hk_file, HK_QUANTITIES
 
-from my_themes import set_theme, get_color, apply_theme
+from my_themes import set_theme, get_color
 from plot_functions import plot_flags, on_click
 set_theme('terminal')
 
@@ -15,6 +19,7 @@ start_date = np.datetime64('2026-12-01 00:00:00')
 end_date = np.datetime64('now')
 data = {}
 
+# %% load_data
 # Pressure inside the cryostat
 dat = read_hk_file(HK_QUANTITIES['environment']['pressure'])
 rangemask = (dat[0] >= start_date.astype(float)) & (dat[0] <= end_date.astype(float))
@@ -65,8 +70,8 @@ data['cryostat'] = {
 }
 
 
-
-# Temperatures
+# Plots
+# %% plot_temperatures
 plt.ion()
 fig_temp, ax_temp = plt.subplots()
 fig_temp.autofmt_xdate()
@@ -80,7 +85,7 @@ ax_temp.set_xlabel('Date')
 plt.legend()
 
 
-# Outside pressure
+# %% plot_outside_pressure
 plt.ion()
 fig_pressure_out, ax_pressure_out = plt.subplots()
 fig_pressure_out.autofmt_xdate()
@@ -91,7 +96,7 @@ ax_pressure_out.set_ylabel('Pressure [K]')
 ax_pressure_out.set_xlabel('Date')
 plt.legend()
 
-# Inside cryostat pressure
+# %% plot_inside_cryostat_pressure
 plt.ion()
 fig_pressure_in, ax_pressure_in = plt.subplots()
 fig_pressure_in.autofmt_xdate()
@@ -103,7 +108,7 @@ ax_pressure_in.set_xlabel('Date')
 plt.legend()
 
 
-# Humidity
+# plot_humidity
 plt.ion()
 fig_hum, ax_hum = plt.subplots()
 fig_hum.autofmt_xdate()
@@ -116,7 +121,7 @@ ax_hum.set_xlabel('Date')
 plt.legend()
 
 
-# Windspeed
+# plot_windspeed
 plt.ion()
 fig_wind, ax_wind = plt.subplots()
 fig_wind.autofmt_xdate()

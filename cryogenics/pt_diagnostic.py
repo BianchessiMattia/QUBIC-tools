@@ -1,13 +1,19 @@
+"""
+pt_diagnostic.py
+Author: Mattia Bianchessi
+Email: mbianchess@apc.in2p3.fr
+"""
+# %% libraries
 import numpy as np
 import matplotlib.pyplot as plt
-from pathlib import Path
 
-from qubic_sys.hk_utilities import download_groups, read_hk_file, HK_QUANTITIES, plot_temperature, load_hk
+from qubic_sys.hk_utilities import download_groups, HK_QUANTITIES, plot_temperature, load_hk
 
-from my_themes import set_theme, get_color, apply_theme
+from my_themes import set_theme, get_color
 from plot_functions import plot_flags, on_click
 set_theme('terminal')
 
+# %% pt
 download_groups(['pt'])
 
 start_date = np.datetime64('2026-12-01 00:00:00')

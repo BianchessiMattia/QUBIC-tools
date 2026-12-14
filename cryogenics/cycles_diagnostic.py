@@ -1,15 +1,20 @@
+"""
+cycles_diagnostic.py
+Author: Mattia Bianchessi
+Email: mbianchess@apc.in2p3.fr
+"""
+# %% libraries
 import numpy as np
 import matplotlib.pyplot as plt
-import polars as pl
 from pathlib import Path
 
-from qubic_sys.hk_utilities import download_groups, read_hk_file, HK_QUANTITIES, plot_temperature, load_hk, load_fridge_cycles
+from qubic_sys.hk_utilities import download_groups, HK_QUANTITIES, plot_temperature, load_hk, load_fridge_cycles
 
-from my_themes import set_theme, get_color, apply_theme
+from my_themes import set_theme, get_color
 from plot_functions import plot_flags, on_click
 set_theme('terminal')
 
-CYCLES_DIR = Path('/home/mattia/se/cryogenics/')
+CYCLES_DIR = Path('/home/mbianchess/se/cryogenics/')
 
 
 start_date = np.datetime64('2026-12-01 00:00:00')
@@ -17,9 +22,7 @@ start_date = np.datetime64('2026-12-01 00:00:00')
 end_date = np.datetime64('now')
 
 
-# -------------------------------------------------------------------
-# 1 K
-# ------------------------------------------------------------------
+# %% 1K
 download_groups(['1K'])
 
 data = {}
@@ -29,6 +32,7 @@ for name, filename in HK_QUANTITIES['1K'].items():
 fig,ax = plot_temperature(data, '1K fridge cycles')
 plt.connect('button_press_event', on_click)
 
+# %% 1K_cycles
 cycles_1K_starts, cycles_1K_ends = load_fridge_cycles(CYCLES_DIR / 'cycles_1Kstage.csv', start_date, end_date)
 
 ax.axhline(1.2, ls='--', lw=2, color=get_color(7))
@@ -43,9 +47,7 @@ for end in cycles_1K_ends:
 #plot_flags(ax, {np.datetime64('2026-09-23 17:00:00'): 'compressors off'})
 
 
-# -------------------------------------------------------------------
-# 300 mK
-# ------------------------------------------------------------------
+# %% 300mK
 download_groups(['300mK'])
 
 data = {}
@@ -55,6 +57,7 @@ for name, filename in HK_QUANTITIES['300mK'].items():
 fig,ax = plot_temperature(data, '300mK fridge cycles')
 plt.connect('button_press_event', on_click)
 
+# %% 300mK_cycles
 cycles_300mK_starts, cycles_300mK_ends = load_fridge_cycles(CYCLES_DIR / 'cycles_300mKstage.csv', start_date, end_date)
 
 ax.axhline(0.340, ls='--', lw=2, color=get_color(7))

@@ -1,3 +1,9 @@
+"""
+compressor_diagnostic.py
+Author: Mattia Bianchessi
+Email: mbianchess@apc.in2p3.fr
+"""
+# %% libraries
 import numpy as np
 import matplotlib.pyplot as plt
 
