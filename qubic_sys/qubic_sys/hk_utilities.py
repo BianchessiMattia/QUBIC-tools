@@ -6,7 +6,7 @@ import re
 
 from qubicpack.housekeeping.utilities import download_hk
 
-SAVE_DIR = '/home/mattia/se/hk/2026/'
+SAVE_DIR = '/home/mbianchess/se/hk/2026/'
 
 HK_QUANTITIES = {
     '1K': {
@@ -26,12 +26,12 @@ HK_QUANTITIES = {
     'pt': {
         'PT2_S2_CH': 'AVS47_2_ch0', 
         'PT1_S2_CH': 'AVS47_2_ch1',
-        'PT2_S1': 'TEMPERATURE04', 
+        #'PT2_S1': 'TEMPERATURE04', 
         #'PT1_S1': 'TEMPERATURE05',
         'PT2_S2': 'TEMPERATURE12', 
-        'PT1_S2': 'TEMPERATURE11',
-        'fridge_plate': 'AVS47_2_ch2', 
-        '4K_shield': 'AVS47_2_ch4',
+        #'PT1_S2': 'TEMPERATURE11',
+        #'fridge_plate': 'AVS47_2_ch2', 
+        #'4K_shield': 'AVS47_2_ch4',
     },
     'environment': {
         'pressure': 'PRESSURE1', 
