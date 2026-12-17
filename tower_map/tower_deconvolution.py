@@ -17,6 +17,8 @@ import scipy as scp
 import matplotlib.pyplot as plt
 import pickle
 from scipy.optimize import curve_fit
+from scipy.interpolate import RegularGridInterpolator
+
 
 from my_themes import set_theme
 set_theme('terminal')
@@ -154,6 +156,11 @@ def fit_peak_ring(X, Y, img, p0, lower, upper, w, sig_noise):
     chi2_red = np.sum((res / sig_noise) ** 2) / (zs.size - len(popt))
     return popt, perr, chi2_red, (xs, ys, zs)
 
+def no_offset(p):
+    p = np.array(p, copy=True)
+    p[6] = 0.0   # c, same index in gauss2d and gauss2d_ring
+    return p
+
 
 # -----------------------------------------------------------------------------
 # %% tower_map 
@@ -224,6 +231,32 @@ fig, ax = plt.subplots()
 im = ax.imshow(tower, extent=[az.min(), az.max(), el.min(), el.max()], origin="lower", aspect="auto") #norm=LogNorm(vmin=np.min(signal), vmax=11))
 ax.set_xlabel("Azimuth")
 ax.set_ylabel("Elevation")
+
+
+
+
+dpix = 0.1 # deg
+nx = int(np.floor((az.max() - az.min()) / dpix)) + 1
+ny = int(np.floor((el.max() - el.min()) / dpix)) + 1
+az_new = az.min() + dpix * np.arange(nx)
+el_new = el.min() + dpix * np.arange(ny)
+
+
+interp = RegularGridInterpolator((el, az), tower, method="linear", bounds_error=False, fill_value=np.nan)
+El_new, Az_new = np.meshgrid(el_new, az_new, indexing="ij")
+tower = interp((El_new, Az_new))              # (ny, nx)
+az, el = az_new, el_new
+Xt, Yt = np.meshgrid(az, el)
+
+tower = tower - np.nanmedian(sky)
+Ny, Nx = tower.shape
+
+fig, ax = plt.subplots()
+im = ax.pcolormesh(Xt, Yt, tower, shading="auto")
+ax.set_xlabel("Azimuth [deg]")
+ax.set_ylabel("Elevation [deg]")
+
+
 
 # ---------------------------------------------------------------------------
 # %% Moon 
@@ -348,10 +381,11 @@ for a, b in zip(sector_edges[:-1], sector_edges[1:]):
 #          A      x0     y0     sigma1 sigma2 theta     c      Ar     r0    s
 p0    = [5.5e4,  0.02,  0.05,  0.42,  0.42,  0.0,     -200,  1500,  0.0, 0.4]
 lower = [4.0e4, -0.30, -0.25,  0.20,  0.20, -np.pi/2, -2e3,  0,     0.0,  0.1]
-upper = [6.0e4,  0.30,  0.35,  1.00,  1.00,  np.pi/2,  2e3,  2e4,   0.0,  2.0]
+upper = [6.0e4,  0.30,  0.35,  1.00,  1.00,  np.pi/2,  2e3,  2e4,   0.001,  2.0]
 popt, perr, chi2_red, win = fit_peak_ring(X, Y, moon, p0, lower, upper, w=3.5, sig_noise=sig_noise)
 
 central_ring = gauss2d_ring(np.vstack((X.ravel(), Y.ravel())), *popt).reshape(X.shape)
+central_peak = gauss2d_ring(np.vstack((X.ravel(), Y.ravel())), *no_offset(popt)).reshape(X.shape)
 ax.contour(X, Y, central_ring, colors='white', levels=3)
 
 res = moon - central_ring
@@ -406,6 +440,7 @@ upper = [1e4, -5.0, 6.5,  1.00,  2.00,  np.pi/2,  2e3]
 popt, perr, chi2_red, win = fit_peak2(X, Y, moon, p0, lower, upper, w=3.5, sig_noise=sig_noise)
 
 upsx = gauss2d(np.vstack((X.ravel(), Y.ravel())), *popt).reshape(X.shape)
+upsx_peak = gauss2d(np.vstack((X.ravel(), Y.ravel())), *no_offset(popt)).reshape(X.shape)
 ax.contour(X, Y, upsx, colors='white', levels=3)
 
 res = moon - central - upsx
@@ -424,6 +459,7 @@ upper = [1.5e4, 6.0, 6.5,  2.00,  2.00,  np.pi/2,  2e3]
 popt, perr, chi2_red, win = fit_peak2(X, Y, moon, p0, lower, upper, w=3.5, sig_noise=sig_noise)
 
 updx = gauss2d(np.vstack((X.ravel(), Y.ravel())), *popt).reshape(X.shape)
+updx_peak = gauss2d(np.vstack((X.ravel(), Y.ravel())), *no_offset(popt)).reshape(X.shape)
 fig, ax = plt.subplots()
 im = ax.pcolormesh(X, Y, moon, vmin=-5e3, vmax=7e3)
 ax.set_xlabel("x [deg]")
@@ -447,6 +483,7 @@ upper = [1.5e4, 6.0, -5.0,  2.00,  2.00,  np.pi/2,  2e3]
 popt, perr, chi2_red, win = fit_peak2(X, Y, moon, p0, lower, upper, w=3.5, sig_noise=sig_noise)
 
 downdx = gauss2d(np.vstack((X.ravel(), Y.ravel())), *popt).reshape(X.shape)
+downdx_peak = gauss2d(np.vstack((X.ravel(), Y.ravel())), *no_offset(popt)).reshape(X.shape)
 fig, ax = plt.subplots()
 im = ax.pcolormesh(X, Y, moon, vmin=-5e3, vmax=7e3)
 ax.set_xlabel("x [deg]")
@@ -470,6 +507,7 @@ upper = [1.5e4, -5.0, -5.0,  2.00,  2.00,  np.pi/2,  2e3]
 popt, perr, chi2_red, win = fit_peak2(X, Y, moon, p0, lower, upper, w=3.5, sig_noise=sig_noise)
 
 downsx = gauss2d(np.vstack((X.ravel(), Y.ravel())), *popt).reshape(X.shape)
+downsx_peak = gauss2d(np.vstack((X.ravel(), Y.ravel())), *no_offset(popt)).reshape(X.shape)
 fig, ax = plt.subplots()
 im = ax.pcolormesh(X, Y, moon, vmin=-5e3, vmax=7e3)
 ax.set_xlabel("x [deg]")
@@ -482,15 +520,16 @@ im = ax.pcolormesh(X, Y, res, vmin=-3.5e3, vmax=5e3)
 ax.set_xlabel("x [deg]")
 ax.set_ylabel("y [deg]")
 
-beam = central + updx + upsx + downsx + downdx
+beam = central_peak + updx_peak + upsx_peak + downsx_peak + downdx_peak
 fig, ax = plt.subplots()
 im = ax.pcolormesh(X, Y, beam, vmin=0, vmax=4e4)
 ax.set_xlabel("x [deg]")
 ax.set_ylabel("y [deg]")
 
-
-pad = npix_k // 2
+pad = npix_k // 2 
+Ny, Nx = tower.shape
 shape = (Ny + 2 * pad, Nx + 2 * pad)
+#shape = (281 + 2 * pad, 281 + 2 * pad)
 tower_pad = np.pad(tower, pad, mode="constant", constant_values=0.0)
 
 # Put the kernel peak at the array origin, as the FFT expects
@@ -507,104 +546,37 @@ decon_pad = scp.fft.irfft2(D * W, s=shape)
 # Crop back to the original tower grid
 decon = decon_pad[pad:pad + Ny, pad:pad + Nx]
 
-fig, ax = plt.subplots()
-im = ax.imshow(decon, origin='lower', aspect='auto')
 
 
 
 
 
+for eps in (1e-4, 5e-4, 1e-3, 5e-3, 1e-2,):
+    reg = eps * np.max(np.abs(K) ** 2)
+    W = np.conj(K) / (np.abs(K) ** 2 + reg)
+    decon = scp.fft.irfft2(D * W, s=shape)[pad:pad + Ny, pad:pad + Nx]
+    # plot with pcolormesh(Xt, Yt, decon) and vmin, vmax = np.nanpercentile(decon, [1, 99])
+    vmin, vmax = np.nanpercentile(decon, [1, 99])
 
+    fig, ax = plt.subplots()
+    im = ax.pcolormesh(Xt, Yt, decon, shading="auto", vmin=vmin, vmax=vmax)
+    ax.set_aspect("equal")
+    ax.set_xlabel("x [deg]"); ax.set_ylabel("y [deg]")
+    #ax.set_title(f'{eps}')
+    #fig.colorbar(im)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# ------------------------------------------------------------------ usage
-
-
-
-
-
-
-
-
-
-kernel = np.ma.filled(moon, 0.0).astype(float)
-if FLIP_UD:
-    kernel = np.flipud(kernel)
-if FLIP_LR:
-    kernel = np.fliplr(kernel)
-
-# Remove the baseline, then keep only the pixels well above the noise
-kernel -= np.median(kernel)
-kernel[kernel < SIGMA_CLIP * mad_sigma(kernel)] = 0.0
-kernel /= kernel.sum()                               # unit sum: keeps the map scale
-fig, ax = plt.subplots()
-kernel = np.where(kernel > 0.001, kernel, kernel*2.5)
-ax.imshow(kernel)
-
-# ------------------------------------------------- padding against wrap-around
-pad = npix_k // 2
-shape = (Ny + 2 * pad, Nx + 2 * pad)
-tower_pad = np.pad(tower, pad, mode="constant", constant_values=0.0)
-
-# Put the kernel peak at the array origin, as the FFT expects
-kernel_full = np.zeros(shape)
-kernel_full[:npix_k, :npix_k] = kernel
-kernel_full = np.roll(kernel_full, (-(npix_k // 2), -(npix_k // 2)), axis=(0, 1))
-
-# ------------------------------------------------------------ Wiener filter
-K = scp.fft.rfft2(kernel_full)
-D = scp.fft.rfft2(tower_pad)
-W = np.conj(K) / (np.abs(K) ** 2 + REG)
-decon_pad = scp.fft.irfft2(D * W, s=shape)
-
-# Crop back to the original tower grid
-decon = decon_pad[pad:pad + Ny, pad:pad + Nx]
+reg = 1e-3 * np.max(np.abs(K) ** 2)
+W = np.conj(K) / (np.abs(K) ** 2 + reg)
+decon = scp.fft.irfft2(D * W, s=shape)[pad:pad + Ny, pad:pad + Nx]
+# plot with pcolormesh(Xt, Yt, decon) and vmin, vmax = np.nanpercentile(decon, [1, 99])
+vmin, vmax = np.nanpercentile(decon, [1, 99])
 
 fig, ax = plt.subplots()
-im = ax.imshow(decon, origin='lower', aspect='auto')
+im = ax.pcolormesh(Xt, Yt, decon, shading="auto", vmin=vmin, vmax=vmax)
+ax.set_aspect("equal")
+ax.set_xlabel("x [deg]"); ax.set_ylabel("y [deg]")
 
 
 
@@ -615,37 +587,62 @@ im = ax.imshow(decon, origin='lower', aspect='auto')
 
 
 
-# --------------------------------
-def variable_projection(az, el, az_ref, el_ref):
-
-delta_az = (az - az_ref + 180) % 360 - 180
-
-x = delta_az * np.cos(np.deg2rad(el))
-y = el - el_ref
-
-return x, y
-
-def elliptical_gaussian(X, Y, amplitude, x0, y0, fwhm_x, fwhm_y, theta):
-
-    sigma_x = fwhm_x / 2.35482
-    sigma_y = fwhm_y / 2.35482
-
-    theta = np.deg2rad(theta)
-
-    dx = X - x0
-    dy = Y - y0
-
-    X_rot = dxnp.cos(theta) + dynp.sin(theta)
-    Y_rot = -dxnp.sin(theta) + dynp.cos(theta)
-
-    return amplitude * np.exp(-0.5 * ((X_rot/sigma_x)**2 + (Y_rot/sigma_y)**2))
 
 
-def five_peak_model(X, Y, params):
 
-    result = np.full_like(X, params[0], dtype=float)
+az0, el0 = np.radians(11.5), np.radians(50.0)   # projection centre, near the tower: to be chosen
 
-    for p in params[1:].reshape(5, 6):
-        result += elliptical_gaussian(X, Y, *p)
+# Regular grid on the tangent plane, same dpix as the kernel
+xg = np.arange(-20.0, 20.0 + dpix / 2, dpix)    # deg, example extent: choose it to cover the region of interest
+yg = np.arange(-15.0, 15.0 + dpix / 2, dpix)
+Xg, Yg = np.meshgrid(np.radians(xg), np.radians(yg))
 
-    return result
+# Inverse gnomonic projection: tangent plane -> (az, el)
+rho = np.hypot(Xg, Yg)
+rho[rho == 0] = 1e-12                            # avoids 0/0 at the projection centre
+c = np.arctan(rho)
+el_g = np.arcsin(np.cos(c) * np.sin(el0) + Yg * np.sin(c) * np.cos(el0) / rho)
+az_g = az0 + np.arctan2(Xg * np.sin(c),
+                        rho * np.cos(el0) * np.cos(c) - Yg * np.sin(el0) * np.sin(c))
+
+tower = interp((np.degrees(el_g), np.degrees(az_g)))
+tower = np.nan_to_num(tower - np.nanmedian(sky), nan=0.0)   # 0 = sky level after median subtraction
+Xt, Yt = np.meshgrid(xg, yg)                                 # tower coordinates [deg on the sky]
+
+fig, ax = plt.subplots()
+im = ax.pcolormesh(Xt, Yt, tower, shading="auto")
+ax.set_aspect("equal")
+ax.set_xlabel("x [deg]")
+ax.set_ylabel("y [deg]")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

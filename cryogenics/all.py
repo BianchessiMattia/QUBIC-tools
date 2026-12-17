@@ -14,7 +14,7 @@ from my_themes import set_theme, get_color
 from plot_functions import plot_flags, on_click
 set_theme('terminal')
 
-CYCLES_DIR = Path('/home/mbianchess/se/cryogenics/')
+CYCLES_DIR = Path.home() / 'se/cryogenics/'
 
 start_date = np.datetime64('2026-12-01 00:00:00')
 #end_date = np.datetime64('2026-03-11 23:59:00')
