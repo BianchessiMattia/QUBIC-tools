@@ -264,7 +264,7 @@ TESNum, moon = pickle.load(open("2026-11-17_set_nside512_zenith_det_tshift-0.87_
 moon = moon.flatten()
 moon[moon==0] = hp.UNSEEN
 npix_k = 2 * int(round(KERNEL_HALF / dpix)) + 1 # odd: peak on central pixel
-moon = hp.gnomview(moon, rot=[0,90], min=-5e3, max=2e4, return_projected_map=True, xsize=npix_k, reso=dpix * 60.0, no_plot=True)
+moon = hp.gnomview(moon, rot=[0,90], min=-5e3, max=2e4, return_projected_map=True, xsize=npix_k, reso=dpix * 60.0, no_plot=False)
 moon = np.ma.filled(moon, np.nan)
 if FLIP_UD:
     moon = np.flipud(moon)
@@ -294,6 +294,7 @@ upper = [6e4,  0.3,  0.3,  1.00,  1.00,  np.pi/2,  2e3]
 popt, perr, chi2_red, win = fit_peak2(X, Y, moon, p0, lower, upper, w=3.5, sig_noise=sig_noise)
 
 central = gauss2d(np.vstack((X.ravel(), Y.ravel())), *popt).reshape(X.shape)
+central_peak_noring = gauss2d(np.vstack((X.ravel(), Y.ravel())), *no_offset(popt)).reshape(X.shape)
 ax.contour(X, Y, central, colors='white', levels=3)
 
 res = moon - central
@@ -514,13 +515,13 @@ ax.set_xlabel("x [deg]")
 ax.set_ylabel("y [deg]")
 ax.contour(X, Y, downsx, colors='white', levels=3)
 
-res = moon - central - upsx - updx - downdx - downsx
+res = moon - central_ring - upsx - updx - downdx - downsx
 fig, ax = plt.subplots()
 im = ax.pcolormesh(X, Y, res, vmin=-3.5e3, vmax=5e3)
 ax.set_xlabel("x [deg]")
 ax.set_ylabel("y [deg]")
 
-beam = central_peak + updx_peak + upsx_peak + downsx_peak + downdx_peak
+beam = central_peak_noring + updx_peak + upsx_peak + downsx_peak + downdx_peak
 fig, ax = plt.subplots()
 im = ax.pcolormesh(X, Y, beam, vmin=0, vmax=4e4)
 ax.set_xlabel("x [deg]")
@@ -551,7 +552,7 @@ decon = decon_pad[pad:pad + Ny, pad:pad + Nx]
 
 
 
-for eps in (1e-4, 5e-4, 1e-3, 5e-3, 1e-2,):
+for eps in (1e-6, 1e-4, 5e-4, 1e-3, 5e-3, 1e-2,1):
     reg = eps * np.max(np.abs(K) ** 2)
     W = np.conj(K) / (np.abs(K) ** 2 + reg)
     decon = scp.fft.irfft2(D * W, s=shape)[pad:pad + Ny, pad:pad + Nx]
